@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0050 存股試算指南</title>
+<meta name="claude:search" content="一份翻頁式的投資新手禮物：0050 定期定額說明、試算器與開戶指南，左側或上方有目錄可點選換頁。開頭用研究與數據解釋為什麼買指數、為什麼定期定額、為什麼長期持有。輸入每月金額、年齡與假設報酬，比較用證券戶直接定期定額 0050 和用 TISA 帳戶買 0050 連結基金，兩種方式扣掉手續費、股利稅、補充保費與賣出成本後的結果。下方附永豐金證券與基富通的線上開戶步驟。白底黑字配一塊黃色重點數字，像一份財務試算報告。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE work: a household money tool, calm and exact
+   IDEA an audit-style worksheet: two columns of figures, the finding first
+   PICTURE the live growth chart of the two ways, with the final figures on a yellow slab
+   COLOUR white ground, ink #101418, yellow #ffd84a slab, blue #2456d6 for the TISA line, slate rules
+   TYPE Manrope for figures + Noto Sans TC for text
+   LAYOUT laptop: controls left, result + chart right; phone: title, result, chart, controls, then the guides */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eceef2);--soft:light-dark(#4b5563,#aab2bf);--rule:light-dark(#e3e6ea,#2a3038);--panel:light-dark(#f6f7f9,#171c22);--yel:#ffd84a;--yelink:#101418;--blue:light-dark(#2456d6,#7ea3ff);--warn:light-dark(#9a3412,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Noto Sans TC','Manrope',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:900}
+h2{font-size:clamp(24px,3vw,34px);font-weight:900;margin-bottom:12px}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 12px}
+.num{font-family:'Manrope','Noto Sans TC',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--soft)}
+a{color:var(--blue)}
+/* shell */
+html,body{height:100%}
+body{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+.toc{border-right:1px solid var(--rule);background:var(--panel);padding:24px 14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.toc .brand{font-weight:900;font-size:17px;padding:0 10px 14px;line-height:1.35}
+.toc a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+.toc a span{font:700 13px 'Manrope',sans-serif;color:var(--soft);width:1.4em}
+.toc a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.toc a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.toc a[aria-current=page] span{color:var(--yel)}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;height:100%;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;height:100%;padding-bottom:84px;min-width:0}
+.pager{position:fixed;right:max(2vw,16px);bottom:16px;display:flex;align-items:center;gap:10px;z-index:5;background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 6px 20px rgba(16,20,24,.12)}
+.pager output{font:700 14px 'Manrope',sans-serif;color:var(--soft);min-width:3.5em}
+#cover.pg{padding-bottom:0}
+.deck:focus,.pg:focus{outline:none}
+.pager,.pager button{white-space:nowrap}
+.pager button{font:700 15px 'Noto Sans TC',sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.pager button.nx{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager button:focus-visible,.toc a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:900px){
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.toc{flex-direction:row;border-right:0;border-bottom:1px solid var(--rule);padding:8px 10px;overflow-x:auto;overflow-y:hidden;gap:4px}
+.toc .brand{display:none}
+.toc a{flex:none;white-space:nowrap;padding:6px 12px}
+.pager{left:50%;right:auto;transform:translateX(-50%)}
+}
+.cover{background:var(--yel);color:var(--yelink);min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px;padding:clamp(28px,5vw,72px) max(5vw,20px) 96px}
+.cover h1{font-size:clamp(34px,4.6vw,56px);font-weight:900;line-height:1.12;margin-bottom:18px}
+.cover .q2{font-size:clamp(19px,2vw,24px);font-weight:700;line-height:1.5;margin-bottom:22px;max-width:24em}
+.cover ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:6px;font-size:16px}
+.cover ul li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yelink);margin-right:10px;vertical-align:middle}
+.cover .go{font:800 18px 'Noto Sans TC',sans-serif;background:#101418;color:#ffd84a;border:0;border-radius:999px;padding:16px 30px;min-height:56px;cursor:pointer}
+.cover .go:focus-visible{outline:3px solid #101418;outline-offset:4px}
+.cover small{display:block;margin-top:16px;font-size:13px;opacity:.8}
+.gift{width:100%;max-width:440px;justify-self:center;aspect-ratio:1}
+.gift .lid{transform-origin:200px 170px;animation:lift 2.4s ease-in-out .6s infinite}
+@keyframes lift{0%,60%,100%{transform:translateY(0) rotate(0)}70%{transform:translateY(-14px) rotate(-3deg)}80%{transform:translateY(0) rotate(0)}}
+@media(max-width:760px){.cover{grid-template-columns:minmax(0,1fr);align-content:start}.gift{max-width:240px;grid-row:1}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.why{background:var(--panel);border-bottom:1px solid var(--rule)}
+.why .intro{font-size:17px;color:var(--soft);max-width:70ch;margin-bottom:24px}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.q{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.q h3{font-size:20px;line-height:1.35}
+.q .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:800 clamp(28px,3.2vw,38px)/1.15 'Manrope','Noto Sans TC',sans-serif}
+.q .big small{font:500 14px/1.5 'Noto Sans TC',sans-serif;color:var(--soft)}
+.q ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.7}
+.q li{margin-bottom:8px}
+.q cite{font-style:normal;font-size:13px;color:var(--soft);margin-top:auto}
+.q.hl .big{background:var(--yel);color:var(--yelink);border-radius:10px;padding:10px 14px}
+.q.hl .big small{color:var(--yelink)}
+.q .big,.q .big small{white-space:normal}
+@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}}
+
+
+.tisa .lead2{font-size:17px;color:var(--soft);max-width:70ch;margin-bottom:24px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:28px}
+.box{border:1px solid var(--rule);border-radius:14px;padding:22px 24px}
+.box.t{border:2px solid var(--blue)}
+.box h3{font-size:20px;margin-bottom:4px}
+.box .sub{color:var(--soft);font-size:15px;margin-bottom:12px}
+.box ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.7}
+.box li{margin-bottom:6px}
+.cmp{width:100%;border-collapse:collapse;font-size:15.5px;min-width:560px}
+.cmp th,.cmp td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.55}
+.cmp thead th{font-size:14px;color:var(--soft)}
+.cmp tbody th{font-weight:700;white-space:nowrap;width:7.5em}
+.cmp td.win{font-weight:700}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+
+
+.calc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px;align-items:start}
+.ctrl{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:16px}
+.f label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.f label output{font-family:'Manrope',sans-serif;font-weight:800}
+.f small{display:block;color:var(--soft);font-size:13px;line-height:1.45;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=number],select{width:100%;font:16px 'Manrope','Noto Sans TC',sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:500;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--ink)}
+details.adv summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px}
+details.adv[open]{display:grid;gap:14px}
+button.reset{font:15px inherit;padding:10px 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.res{display:grid;gap:18px}
+.slab{background:var(--yel);color:var(--yelink);border-radius:14px;padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px 28px}
+.slab .k{font-size:14px;font-weight:700}
+.slab .v{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.1}
+.slab .s{font-size:14px}
+.finding{font-size:18px;font-weight:700;line-height:1.5}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px 'Manrope','Noto Sans TC',sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.scroll{overflow-x:auto}
+table.bk{width:100%;border-collapse:collapse;font-size:15px}
+table.bk th,table.bk td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right}
+table.bk th:first-child,table.bk td:first-child{text-align:left}
+table.bk thead th{font-size:14px;color:var(--soft);font-weight:700}
+table.bk tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.warn{color:var(--warn);font-size:14px;font-weight:700}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+
+
+.alt{background:var(--panel);border-block:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+.cols h3{margin-bottom:6px}
+.cols p{color:var(--soft)}
+.cols b{color:var(--ink)}
+
+
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.card{border:1px solid var(--rule);border-radius:14px;padding:22px}
+.card h3{margin-bottom:10px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 6px;display:grid;gap:12px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+ol.steps li::before{content:counter(s);font:800 15px 'Manrope',sans-serif;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.prep{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15px;margin-bottom:14px}
+.rules{margin:12px 0 0;padding-left:20px;font-size:15px;color:var(--soft)}
+.rules li{margin-bottom:6px}
+.rules b{color:var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--yel);color:var(--yelink);border-radius:6px;padding:1px 8px;margin-bottom:8px}
+@media(max-width:860px){.guide{grid-template-columns:minmax(0,1fr)}}
+
+
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 40px;font-size:15px}
+.src ul{padding-left:20px;margin:0}
+.src li{margin-bottom:8px;color:var(--soft)}
+.src li b{color:var(--ink)}
+</style>
+</head>
+<body>
+<nav class="toc" aria-label="目錄"><div class="brand">0050 存股指南</div><a href="#cover" data-i="0"><span>★</span>禮物</a><a href="#why" data-i="1"><span>1</span>為什麼這樣存</a><a href="#tisa" data-i="2"><span>2</span>TISA 與證券戶</a><a href="#calc" data-i="3"><span>3</span>試算</a><a href="#verdict" data-i="4"><span>4</span>怎麼選</a><a href="#sinopac" data-i="5"><span>5</span>永豐開戶</a><a href="#fundrich" data-i="6"><span>6</span>基富通 TISA</a><a href="#sources" data-i="7"><span>7</span>假設與來源</a></nav>
+<main class="deck" id="deck">
+<article class="pg" id="cover" data-i="0"><div class="cover">
+<div>
+<h1>你有一份來自 Ellie 的禮物！</h1>
+<p class="q2">準備好開始這趟建立財富安全網的旅程了嗎？</p>
+<ul>
+<li>為什麼是 0050、定期定額、放很久</li>
+<li>證券戶和 TISA 差在哪</li>
+<li>從 40 歲開始，每月存多少會變成多少</li>
+<li>永豐、基富通開戶一步一步來</li>
+</ul>
+<button class="go" type="button" id="go">打開禮物，開始吧 →</button>
+<small>往右翻頁，或點左邊（手機在上方）的目錄。費率與規則都查過官方或公開資料，查證日 2026/12/9。</small>
+</div>
+<svg class="gift" viewBox="0 0 400 400" role="img" aria-label="一個綁著緞帶的禮物盒">
+<ellipse cx="200" cy="356" rx="150" ry="18" fill="#101418" opacity=".14"/>
+<rect x="70" y="190" width="260" height="160" rx="10" fill="#2456d6"/>
+<rect x="200" y="190" width="130" height="160" fill="#1b46b4"/>
+<rect x="70" y="190" width="260" height="14" fill="#173c9c" opacity=".6"/>
+<rect x="182" y="190" width="36" height="160" fill="#fbfbf8"/>
+<rect x="200" y="190" width="18" height="160" fill="#e6e8ec"/>
+<g class="lid">
+<rect x="56" y="140" width="288" height="56" rx="10" fill="#3a6cf0"/>
+<rect x="200" y="140" width="144" height="56" rx="0" fill="#2a59d8"/>
+<rect x="176" y="140" width="48" height="56" fill="#fbfbf8"/>
+<rect x="200" y="140" width="24" height="56" fill="#e6e8ec"/>
+<path d="M200 140 C 150 70, 90 90, 118 132 C 132 150, 176 146, 200 140Z" fill="#fbfbf8"/>
+<path d="M200 140 C 250 70, 310 90, 282 132 C 268 150, 224 146, 200 140Z" fill="#e6e8ec"/>
+<path d="M200 140 C 165 100, 128 104, 132 124" fill="none" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/>
+<path d="M200 140 C 235 100, 272 104, 268 124" fill="none" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/>
+<circle cx="200" cy="140" r="16" fill="#fbfbf8"/>
+</g>
+<g fill="#101418"><path d="M62 70 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z"/><path d="M336 52 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M350 238 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" opacity=".7"/></g>
+</svg>
+</div></article>
+<article class="pg" data-i="1"><section class="band why" id="why">
+<div class="wrap">
+<h2>為什麼是 0050、定期定額、放很久？</h2>
+<p class="intro">這三個選擇不是理財網紅的口號，背後各有研究支持。下面每一點都附上出處，也寫出它做不到的地方。</p>
+<div class="qs">
+
+<div class="q">
+<h3>1. 為什麼不能只放銀行？</h3>
+<div class="big num">2.03%<small>央行預測 2026 年物價上漲率</small></div>
+<ul>
+<li>物價每年漲，錢放著不動，能買的東西就慢慢變少。央行今年 9 月把 2026 年 CPI 年增率預測上調到 2.03%，2027 年預測 1.83%。</li>
+<li>定存利率大約 1% 多，追不上物價上漲，扣掉通膨其實是在縮水。</li>
+<li>要讓存款跟上物價、還要長大，就需要放一部分到報酬比較高、但會波動的資產，例如股票。</li>
+</ul>
+<cite>來源：中央銀行理監事會後記者會資料（2026/9）</cite>
+</div>
+
+<div class="q hl">
+<h3>2. 為什麼買整個市場，不自己挑股票？</h3>
+<div class="big num">3.8 個百分點<small>台灣散戶整體每年少賺的報酬</small></div>
+<ul>
+<li><b>台灣的研究：</b>學者用台灣證交所 1995–1999 年全部投資人的交易紀錄計算，散戶整體每年比大盤少 3.8 個百分點，損失約等於台灣 GDP 的 2.2%；法人反而每年多 1.5 個百分點。</li>
+<li><b>專業經理人也很難贏：</b>標普道瓊指數統計，2025 年有 79% 的美國大型股主動基金輸給大盤；截至 2024 年的 15 年間，沒有任何一類基金是多數經理人跑贏指數。</li>
+<li><b>道理很簡單：</b>諾貝爾獎得主 Sharpe 1991 年指出，所有主動投資人加起來就是市場本身，扣掉比較高的成本後，平均一定輸給指數。</li>
+<li><b>好股票很少：</b>美國 1926 年以來的研究發現，大多數股票一生的報酬輸給國庫券，整個股市賺的錢幾乎都來自最好的 4% 公司。買整個市場，就不會錯過它們。</li>
+</ul>
+<cite>來源：Barber, Lee, Liu &amp; Odean (2009)；S&amp;P SPIVA U.S. Scorecard；Sharpe (1991)；Bessembinder (2018)</cite>
+</div>
+
+<div class="q">
+<h3>3. 為什麼定期定額？</h3>
+<div class="big num">1.2 個百分點<small>投資人因追高殺低，每年少拿到的報酬</small></div>
+<ul>
+<li><b>先講實話：</b>如果手上已經有一大筆錢，Vanguard 研究發現一次全部投入，大約三分之二的情況會贏過分批投入。定期定額不是比較會賺的魔法。</li>
+<li><b>但它適合領薪水的人：</b>錢是每個月才進來，每月發薪就投入，其實就是「有錢就盡早投入」。</li>
+<li><b>真正的好處是管住自己：</b>Morningstar 統計美國基金 10 年資料，投資人因為買賣時機不好，每年比基金本身少賺約 1.2 個百分點，連買指數基金的人也少 1.1 個百分點。自動扣款、不看盤，就是在減少這個落差。</li>
+</ul>
+<cite>來源：Vanguard, Cost averaging（2023）；Morningstar, Mind the Gap 2026</cite>
+</div>
+
+<div class="q">
+<h3>4. 為什麼要放很久？</h3>
+<div class="big num">10 年<small>0050 過去持有滿 10 年，從沒有虧損</small></div>
+<ul>
+<li>0050 從 2003 年起，不管哪一年買進、含息持有 10 年，累積報酬最差 70.4%，最好 484.8%，沒有一次虧損。</li>
+<li>上市頭 10 年遇過金融海嘯，期間最大跌幅 55.79%，但撐完 10 年年化報酬仍有 6.35%。</li>
+<li>回測 0050 定期定額，扣滿 3 年賺錢的機率就超過 9 成，時間越長越高。</li>
+<li>短期誰都猜不到，時間拉長，公司賺錢的成長才會蓋過中間的波動。過去不保證未來，但這是長期投資的根據。</li>
+</ul>
+<cite>來源：今周刊整理 0050 歷史 10 年滾動報酬（2026/7）；Smart 智富回測（2025/11）</cite>
+</div>
+
+</div>
+</div>
+</section></article>
+<article class="pg" data-i="2"><section class="band tisa" id="tisa">
+<div class="wrap">
+<h2>買 0050 有兩條路：證券戶，或 TISA 帳戶</h2>
+<p class="lead2">兩條路最後都是投資在 0050 這 50 家公司，差別在「用什麼帳戶買」，影響費用、稅和彈性。</p>
+<div class="two">
+<div class="box">
+<h3>證券戶（永豐豐存股）</h3>
+<p class="sub">直接買 0050 這檔 ETF，就像買股票。</p>
+<ul>
+<li>每月 100 元起，自己選扣款日。</li>
+<li>每年 1 月、7 月配息，錢會匯進銀行帳戶，也可以設定自動再買回。</li>
+<li>想停就停、想賣就賣，盤中隨時能賣，錢兩天後入帳。</li>
+<li>買進每筆手續費 1 元；賣出要付手續費和 0.1% 證交稅。</li>
+</ul>
+</div>
+<div class="box t">
+<h3>TISA 帳戶（基富通）</h3>
+<p class="sub">全名「台灣個人投資儲蓄帳戶」，政府推的退休投資專戶，2025 年 7 月上路，參考英國 ISA 和日本 NISA。</p>
+<ul>
+<li>目前只能買審核過的「TISA 級別基金」，還不能直接買 ETF，所以要買的是 <b>0050 連結基金</b>：它把九成以上的錢拿去買 0050。</li>
+<li>只能定期定額，每月 1,000 元起；申購、贖回都不收手續費。</li>
+<li><b>不配息</b>：收益留在基金裡繼續滾，不會有股利所得，也就不用繳股利稅和二代健保補充保費。</li>
+<li>要<b>連續扣款滿 24 個月</b>，期間不能暫停、不能贖回，等於幫你鎖住紀律。</li>
+<li>政府規劃 2027 年起開的新制 TISA 帳戶，每年最多 2.4 萬元可以從所得中扣除，但修法還沒通過。</li>
+</ul>
+</div>
+</div>
+<div class="scroll">
+<table class="cmp">
+<thead><tr><th></th><th>證券戶買 0050</th><th>TISA 買 0050 連結基金</th></tr></thead>
+<tbody>
+<tr><th>買到什麼</th><td>0050 本身</td><td>九成以上投資 0050 的基金</td></tr>
+<tr><th>去哪開</th><td>永豐金證券，用現有的永豐大戶當交割戶</td><td>基富通，綁永豐大戶扣款</td></tr>
+<tr><th>每月最低</th><td class="win">100 元</td><td>1,000 元</td></tr>
+<tr><th>買進成本</th><td>每筆 1 元</td><td class="win">0 元</td></tr>
+<tr><th>賣出成本</th><td>手續費＋0.1% 證交稅</td><td class="win">0 元</td></tr>
+<tr><th>配息與稅</th><td>有配息，要報股利所得；稅率 5% 的人因 8.5% 抵減反而可能退稅</td><td class="win">不配息，沒有股利稅與補充保費</td></tr>
+<tr><th>彈性</th><td class="win">隨時停扣、隨時賣</td><td>24 個月內不能停、不能贖回</td></tr>
+<tr><th>減稅</th><td>沒有</td><td class="win">新制若通過，2027 年起新開帳戶每年最多減除 2.4 萬元</td></tr>
+</tbody>
+</table>
+</div>
+<p class="muted" style="font-size:14px;margin-top:10px">粗體代表該項比較有利。兩者實際差多少，下面的試算會算給你看。</p>
+</div>
+</section></article>
+<article class="pg" data-i="3"><section class="band" id="calc">
+<div class="wrap calc">
+<form class="ctrl" id="form" onsubmit="return false">
+<div class="f"><label for="amt">每月投入 <output id="amtO" class="num"></output></label>
+<input type="range" id="amt" min="1000" max="30000" step="500" value="3000">
+<small>TISA 每月最低 1,000 元；豐存股最低 100 元。</small></div>
+<div class="pair">
+<div class="f"><label for="age">現在年齡</label><input type="number" id="age" min="18" max="80" value="40" inputmode="numeric"></div>
+<div class="f"><label for="end">存到幾歲</label><input type="number" id="end" min="19" max="90" value="65" inputmode="numeric"></div>
+</div>
+<div class="f"><label for="ret">假設年報酬（含息） <output id="retO" class="num"></output></label>
+<input type="range" id="ret" min="2" max="12" step="0.5" value="7">
+<small>0050 成立以來年化約 15%，但過去不代表未來，預設用保守的 7%。</small></div>
+<div class="f"><label for="tax">綜所稅級距</label>
+<select id="tax"><option value="0.05">5%</option><option value="0.12" selected>12%</option><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4">40%</option></select>
+<small>影響直接買 0050 的股利稅，以及 TISA 新制的節稅金額。</small></div>
+<label class="chk"><input type="checkbox" id="t2"> <span>計入 TISA 新制減稅（每年最多 2.4 萬元可從所得減除；2027 年起新開的帳戶才適用，修法尚未通過）</span></label>
+<label class="chk"><input type="checkbox" id="sell" checked> <span>期末一次賣出／贖回（計入 0050 的賣出手續費與證交稅）</span></label>
+<details class="adv"><summary>進階假設</summary>
+<div class="f"><label for="yld">0050 現金殖利率 <output id="yldO" class="num"></output></label><input type="range" id="yld" min="0" max="5" step="0.5" value="2"><small>一年配 2 次（1 月、7 月）。2026 年兩次合計 1.6 元，以 11 月約 100 元的價格算約 1.6%；過去多在 2–4%。</small></div>
+<div class="pair">
+<div class="f"><label for="e1">0050 內扣 %/年</label><input type="number" id="e1" step="0.01" min="0" value="0.13"></div>
+<div class="f"><label for="e2">TISA 基金內扣 %/年</label><input type="number" id="e2" step="0.01" min="0" value="0.14"></div>
+</div>
+<div class="f"><label for="drag">連結基金追蹤落差 %/年</label><input type="number" id="drag" step="0.05" min="0" value="0"><small>連結基金可保留最多 10% 現金，漲多的年份可能略輸 0050，實際幅度沒有公開數字，預設 0。</small></div>
+<div class="f"><label for="disc">0050 賣出手續費折扣</label><select id="disc"><option value="0.2" selected>2 折（大戶投 2026 年優惠）</option><option value="0.28">2.8 折</option><option value="0.5">5 折</option><option value="1">無折扣 0.1425%</option></select></div>
+</details>
+<button type="button" class="reset" id="reset">回到預設值</button>
+</form>
+
+<div class="res">
+<div class="slab" aria-live="polite">
+<div><div class="k">豐存股直接買 0050</div><div class="v num" id="vA">—</div><div class="s" id="sA"></div></div>
+<div><div class="k">TISA 買 0050 連結基金</div><div class="v num" id="vB">—</div><div class="s" id="sB"></div></div>
+</div>
+<p class="finding" id="finding"></p>
+<p class="warn" id="warn" hidden></p>
+<div class="legend"><span><i style="background:var(--ink)"></i>直接買 0050</span><span><i style="background:var(--blue)"></i>TISA 0050 連結基金</span><span><i style="background:var(--soft);height:2px"></i>累計投入本金</span></div>
+<div class="fig"><svg id="chart" role="img" aria-label="兩種方式的資產成長曲線"></svg></div>
+<div class="scroll"><table class="bk" id="bk"><thead><tr><th>期間累計成本</th><th>直接買 0050</th><th>TISA 連結基金</th></tr></thead><tbody></tbody></table></div>
+<p class="muted" style="font-size:14px">負數代表退稅或節稅（對你有利）。試算為月複利估算，不代表未來報酬。</p>
+</div>
+</div>
+</section></article>
+<article class="pg" data-i="4"><section class="band alt" id="verdict">
+<div class="wrap">
+<h2>怎麼選：先開豐存股，TISA 等新制再說</h2>
+<div class="cols">
+<div><h3>差距取決於稅率</h3><p>以 40 歲開始每月 3,000 元、存到 65 歲、年報酬 7% 試算（本金 90 萬元，兩種方式都長到約 230 萬元）：12% 級距 TISA 多約 1.4 萬元，20% 級距多約 7 萬元。<b>5% 級距反而是直接買 0050 多約 3.7 萬元</b>，因為股利可抵減 8.5% 稅額，等於退稅。差距主要來自股利稅，不是手續費。</p></div>
+<div><h3>TISA 的好處在省稅，而且要等新制</h3><p>TISA 免手續費、不配息，對高稅率的人比較有利。但金管會預告的每年 2.4 萬元所得減除，<b>只適用 2027 年起開立的新制專戶</b>，現在開的舊戶不適用，修法也還要立法院通過。</p></div>
+<div><h3>建議的順序</h3><p><b>現在：</b>開永豐證券戶，用豐存股每月扣 0050。<b>2027 年：</b>新制若通過，再到基富通開新制 TISA，每月放 2,000 元剛好用滿 2.4 萬元的額度。TISA 扣款滿 24 個月前不能停扣，要確定這筆錢不會臨時用到。</p></div>
+</div>
+</div>
+</section></article>
+<article class="pg" data-i="5"><section class="band" id="sinopac">
+<div class="wrap">
+<h2>A. 永豐金證券開戶＋豐存股設定</h2>
+<p class="muted">已有永豐銀行大戶帳戶，直接當交割戶，不用再開銀行戶。</p>
+<div class="guide">
+<div class="card">
+<span class="tag">開證券戶 · 約 10 分鐘</span>
+<h3>線上開戶（已有永豐銀行戶）</h3>
+<div class="prep"><b>準備：</b>身分證正本、第二證件（健保卡或駕照）、銀行留存的手機號碼。<br><b>資格：</b>年滿 18 歲，只具中華民國稅務居民身分（出生地台澎金馬）。</div>
+<ol class="steps">
+<li><span>永豐金證券官網或「大戶投」App 點<b>線上開戶</b>，輸入身分證字號與生日，系統會自動帶出你的永豐銀行戶。</span></li>
+<li><span>選擇用<b>永豐銀行</b>綁定證券交割戶。</span></li>
+<li><span>收簡訊，輸入 <b>6 碼驗證碼</b>完成銀行驗證。</span></li>
+<li><span>上傳證件、填個人資料、簽署各項契約書。</span></li>
+<li><span>等審核：通過後會收到<b>簡訊和 Email</b>，依通知設定交易密碼，最快隔天就能下單。</span></li>
+</ol>
+</div>
+<div class="card">
+<span class="tag">設定定期定額 · 約 5 分鐘</span>
+<h3>豐存股買 0050，每月自動扣款</h3>
+<ol class="steps">
+<li><span>打開大戶投 App，選<b>豐存台股</b>（或搜尋「豐存股」官網登入）。</span></li>
+<li><span>第一次使用要簽「<b>定期定額買賣有價證券契約書</b>」。</span></li>
+<li><span>搜尋標的 <b>0050</b>。</span></li>
+<li><span>選「定期」＋「定額」，金額填 3,000，選約定日，可一併開啟<b>股利再投入</b>，確認送出。</span></li>
+</ol>
+<ul class="rules">
+<li><b>手續費：</b>買進每筆 1 元，優惠到 2027/12/31；賣出照一般電子下單費率，另有 ETF 證交稅 0.1%。</li>
+<li><b>扣款日：</b>每月 3、6、9、13、16、19、23、26、29 日選一天；遇假日順延，當月沒有那天（如 2 月 29 日）就不執行。</li>
+<li><b>時間：</b>約定日前一天 17:00 前要設定好；扣款日當天 08:00 圈存，所以<b>前一天就要把錢存進大戶帳戶</b>。</li>
+<li><b>最低金額：</b>100 元。</li>
+</ul>
+</div>
+</div>
+</div>
+</section></article>
+<article class="pg" data-i="6"><section class="band alt" id="fundrich">
+<div class="wrap">
+<h2>B. 基富通開戶＋TISA 申購</h2>
+<p class="muted">基富通由集保結算所等單位成立，開戶時可直接綁定永豐銀行網銀扣款，不用另開銀行戶。新制減稅若通過，建議 2027 年再開。</p>
+<div class="guide">
+<div class="card" style="background:var(--bg)">
+<span class="tag">開基金帳戶 · 最快 10 分鐘</span>
+<h3>網銀線上開戶（綁永豐大戶）</h3>
+<div class="prep"><b>準備：</b>永豐網銀的使用者代號與密碼、身分證與第二證件正反面照片、手機。</div>
+<ol class="steps">
+<li><span>基富通官網或 App 點<b>開戶</b> → 立即開戶 → 選<b>網路銀行線上開戶</b>。</span></li>
+<li><span>輸入姓名、身分證字號、手機，填簡訊驗證碼。</span></li>
+<li><span>閱讀條款並勾選同意；新客戶在這一步<b>一併勾選開立 TISA 帳戶</b>的同意條款。</span></li>
+<li><span>填客戶資料，扣款／贖回帳號填<b>本人的永豐大戶帳號</b>。</span></li>
+<li><span>上傳雙證件，完成風險屬性問卷後送出（送出後不能線上修改）。</span></li>
+<li><span>憑證簽署後會跳到<b>永豐網銀</b>，登入、同意條款、輸入簡訊驗證碼，按「約定完成」。iPhone 要先在 Safari 設定關閉「阻擋彈出式視窗」。</span></li>
+<li><span>等 Email 審核通知，<b>最快一個工作日</b>收到密碼函。</span></li>
+</ol>
+</div>
+<div class="card" style="background:var(--bg)">
+<span class="tag">設定 TISA 扣款</span>
+<h3>買 0050 連結基金 TISA 級別</h3>
+<ol class="steps">
+<li><span>登入基富通；開戶時沒勾的話，在個人帳戶內<b>勾選同意開立 TISA 帳戶</b>。</span></li>
+<li><span>到 <b>TISA 好享投</b>專區，找「元大台灣卓越50ETF連結基金-新台幣TISA類型」。</span></li>
+<li><span>設定定期定額：金額 1,000 元以上，扣款日選每月 <b>1–28 日</b>其中一天。</span></li>
+<li><span>首次扣款日的<b>前一個工作日 15:30 前</b>完成設定，首次扣款成功即生效。</span></li>
+</ol>
+<ul class="rules">
+<li><b>費用：</b>申購手續費 0、無信託管理費、贖回不收費。</li>
+<li><b>24 個月規則：</b>每筆契約要連續扣款成功滿 24 個月，期間不能改標的或扣款日，也不能暫停或贖回。</li>
+<li><b>沒扣滿：</b>中途停扣、贖回或扣款失敗，契約立刻終止，6 個月內不能再申購這檔基金；已買的部分不會被沒收。</li>
+<li><b>不配息：</b>收益留在淨值裡；贖回採先進先出。</li>
+</ul>
+</div>
+</div>
+</div>
+</section></article>
+<article class="pg" data-i="7"><section class="band" id="sources">
+<div class="wrap">
+<h2>試算假設與資料來源</h2>
+<div class="src">
+<div>
+<h3 style="margin-bottom:10px">試算怎麼算</h3>
+<ul>
+<li><b>直接買 0050：</b>每月扣款扣 1 元手續費後買進；內扣費用每天從淨值扣（預設 0.13%，約為經理費 0.10%＋保管費 0.03%）；1 月、7 月各配一半殖利率，股利扣補充保費與所得稅後再投入。</li>
+<li><b>股利稅：</b>合併計稅可抵減股利的 8.5%（每戶上限 8 萬元），或選 28% 分開計稅，試算取較省的一種。5% 級距的人，抵減多於應繳稅額，會變成退稅。</li>
+<li><b>二代健保補充保費：</b>單次股利達 2 萬元時，全額收 2.11%。</li>
+<li><b>TISA 連結基金：</b>免手續費、不配息。內扣預設 0.14%：基金九成以上買 0050，仍要分攤 0050 的費用，再加基金本身的保管費與現金部位經理費（TISA 打五折）。</li>
+<li><b>TISA 新制節稅：</b>每年 min(年投入, 2.4 萬) × 稅率，只列出累計金額，不計入資產。60 歲前且未滿 30 年提早領回，減除的金額會併回所得課稅。</li>
+<li>沒有計入：股利再投入是否另收手續費、通膨、未來費率變動、個人其他所得對級距的影響。</li>
+</ul>
+</div>
+<div>
+<h3 style="margin-bottom:10px">資料來源</h3>
+<ul>
+<li><a href="https://www.sinotrade.com.tw/ec/20250429/index.html">永豐金證券：線上開戶流程</a></li>
+<li><a href="https://www.sinotrade.com.tw/ec/20250814/index.html">永豐金證券：豐存股設定步驟與圈存時間</a></li>
+<li><a href="https://www.sinotrade.com.tw/newweb/customer-support/question/1X0JjdOxSfWqqmxTBlTaw220328142627/">永豐金證券客服：豐存股手續費（1 元至 2027/12/31）</a></li>
+<li><a href="https://www.fundrich.com.tw/event/Campaign/Asserts/account_bankingphone.html">基富通：網銀線上開戶教學</a></li>
+<li><a href="https://www.fundrich.com.tw/event/TISA/">基富通：TISA 好享投規則</a></li>
+<li><a href="https://www.fundrich.com.tw/fundCenter/fundOverview/fundContent/YUI117">基富通：0050 連結基金 TISA 類型費用</a></li>
+<li><a href="https://money.udn.com/money/story/5613/9600034">經濟日報：基富通串連 26 家銀行線上核印（含永豐）</a></li>
+<li><a href="https://finance.ettoday.net/news/3039956">ETtoday：0050 經理費與保管費</a></li>
+<li><a href="https://www.pocket.tw/school/articles/7414/">口袋學堂：股利計稅與補充保費</a></li>
+<li><a href="https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/justhowmuchdoindividualinvestorslose_rfs_2009.pdf">Barber, Lee, Liu &amp; Odean (2009)：台灣散戶交易損失研究</a></li>
+<li><a href="https://www.spglobal.com/spdji/en/spiva/article/spiva-us-year-end-2025/">S&amp;P SPIVA U.S. Year-End 2025</a></li>
+<li><a href="https://web.stanford.edu/~wfsharpe/art/active/active.htm">Sharpe (1991)：The Arithmetic of Active Management</a></li>
+<li><a href="https://econpapers.repec.org/RePEc:eee:jfinec:v:129:y:2018:i:3:p:440-457">Bessembinder (2018)：Do stocks outperform Treasury bills?</a></li>
+<li><a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf">Vanguard：Cost averaging 研究</a></li>
+<li><a href="https://www.morningstar.com/en-us/business/insights/research/mind-the-gap">Morningstar：Mind the Gap 2026</a></li>
+<li><a href="https://www.cbc.gov.tw/dl-227598-390cb96431984af7b11c073e02de56ba.html">中央銀行：CPI 年增率預測</a></li>
+<li><a href="https://www.businesstoday.com.tw/article/category/183013/post/202607030005/">今周刊：0050 持有 10 年滾動報酬</a></li>
+<li><a href="https://www.businesstoday.com.tw/article/category/183008/post/202607240002/">今周刊：0050 上市前 10 年表現</a></li>
+<li><a href="https://smart.businessweekly.com.tw/Reading/IndepArticle.aspx?id=6020844">Smart 智富：0050 定期定額勝率回測</a></li>
+<li><a href="https://www.moneydj.com/etf/x/basic/basic0007b.xdjhtm?etfid=0050.tw">MoneyDJ：0050 全部持股（2026/11/26）</a></li>
+<li><a href="https://tw.news.yahoo.com/tisa%E7%A7%9F%E7%A8%85%E5%84%AA%E6%83%A0%E8%A6%81%E4%BE%86%E4%BA%86-%E9%80%9920%E5%B9%B4%E5%85%A7-%E9%96%8B%E6%88%B6%E7%9A%86%E9%81%A9%E7%94%A8-%E9%87%91%E7%AE%A1%E6%9C%83-%E6%8B%9A%E6%98%8E%E5%B9%B4%E5%85%83%E6%97%A6%E4%B8%8A%E8%B7%AF-094938655.html">Yahoo 奇摩：TISA 租稅優惠 2027 年新戶適用</a></li>
+<li><a href="https://money.udn.com/money/story/5613/9913816">經濟日報：TISA 減稅四大規則</a></li>
+</ul>
+<p class="muted" style="margin-top:12px">本頁不是投資建議。App 畫面會改版，按鈕名稱以實際畫面為準。</p>
+</div>
+</div>
+</div>
+</section></article>
+</main>
+<div class="pager"><output id="pno">1 / 8</output><button type="button" id="prev" aria-label="上一頁">←</button><button type="button" class="nx" id="next">下一頁 →</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['amt','age','end','ret','tax','t2','sell','yld','e1','e2','drag','disc'];
+const defs={};ids.forEach(i=>{const e=$(i);defs[i]=e.type==='checkbox'?e.checked:e.value});
+const KEY='0050calc-v3';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)ids.forEach(i=>{if(s[i]!==undefined){const e=$(i);if(e.type==='checkbox')e.checked=s[i];else e.value=s[i]}})}catch(e){}
+const fmt=n=>{const a=Math.abs(n);const s=a>=1e4?(Math.round(a/1e3)/10).toLocaleString('zh-TW')+' 萬':Math.round(a).toLocaleString('zh-TW')+' 元';return(n<0?'−':'')+s};
+const fmtW=n=>(Math.round(n/1e4)).toLocaleString('zh-TW')+' 萬';
+
+function sim(p){
+  const yrs=Math.max(1,p.end-p.age),M=yrs*12;
+  const mR=(1+p.r)**(1/12),y=p.y;
+  const mPrice=((1+p.r)/(1+y))**(1/12);
+  const k1=(1-p.e1)**(1/12),k2=((1-p.e2)*(1-p.drag))**(1/12);
+  let A=0,B=0,P=0,fee=0,cost1=0,cost2=0,tax=0,nhi=0,divYr=0;
+  const sA=[0],sB=[0],sP=[0];
+  for(let m=1;m<=M;m++){
+    A+=p.amt-1;fee+=1;B+=p.amt;P+=p.amt;
+    const a0=A*mPrice;cost1+=a0*(1-k1);A=a0*k1;
+    const b0=B*mR;cost2+=b0*(1-k2);B=b0*k2;
+    if(y>0&&m%6===0){
+      const d=A*y/2;divYr+=d;
+      const h=d>=20000?d*0.0211:0;nhi+=h;
+      A+=d-h-1;fee+=1;
+    }
+    if(m%12===0){
+      const merged=p.b*divYr-Math.min(divYr*0.085,80000);
+      const t=Math.min(merged,divYr*0.28);
+      tax+=t;A-=t;divYr=0;
+      sA.push(A);sB.push(B);sP.push(P);
+    }
+  }
+  const sellCost=p.sell?A*(0.001425*p.disc+0.001):0;
+  const saving=p.t2?Math.min(p.amt*12,24000)*p.b*yrs:0;
+  return{yrs,P,A:A-sellCost,B,fee,cost1,cost2,tax,nhi,sellCost,saving,sA,sB,sP};
+}
+
+function read(){
+  const v=i=>parseFloat($(i).value);
+  let age=Math.round(v('age')||40),end=Math.round(v('end')||65);
+  age=Math.min(80,Math.max(18,age));if(!(end>age))end=age+1;end=Math.min(90,end);
+  return{amt:v('amt'),age,end,r:v('ret')/100,b:v('tax'),t2:$('t2').checked,sell:$('sell').checked,y:v('yld')/100,e1:Math.max(0,v('e1')||0)/100,e2:Math.max(0,v('e2')||0)/100,drag:Math.max(0,v('drag')||0)/100,disc:v('disc')};
+}
+
+let last=null;
+function draw(){
+  const s=$('chart');if(!last)return;
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const {sA,sB,sP,yrs}=last;const narrow=W<520;
+  const L=narrow?44:56,R=narrow?70:96,T=16,Bm=30;
+  const max=Math.max(...sA,...sB)*1.05||1;
+  const step=[1,2,5,10,20,50,100,200,500,1000,2000].find(t=>max/1e4/t<=5)||5000;
+  const X=i=>L+(W-L-R)*i/yrs,Y=v=>T+(H-T-Bm)*(1-v/max);
+  let g='';
+  for(let t=0;t*step*1e4<=max;t++){const yy=Y(t*step*1e4);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--rule)"/><text x="${L-8}" y="${yy+4}" text-anchor="end">${t*step}萬</text>`}
+  const xs=narrow?Math.ceil(yrs/4):Math.ceil(yrs/8);
+  for(let i=0;i<=yrs;i+=xs)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${last.age+i}歲</text>`;
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  const area=path(sB)+`L${X(yrs)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+  g+=`<path d="${area}" fill="var(--blue)" opacity=".08"/>`;
+  g+=`<path d="${path(sP)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 5"/>`;
+  g+=`<path d="${path(sB)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+  g+=`<path d="${path(sA)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const ya=Y(sA[yrs]),yb=Y(sB[yrs]);let la=ya,lb=yb;if(Math.abs(la-lb)<18){const mid=(la+lb)/2;if(sA[yrs]>=sB[yrs]){la=mid-9;lb=mid+9}else{la=mid+9;lb=mid-9}}
+  g+=`<text x="${W-R+8}" y="${la+4}" style="font-weight:800">${fmtW(sA[yrs])}</text><text x="${W-R+8}" y="${lb+4}" style="font-weight:800;fill:var(--blue)">${fmtW(sB[yrs])}</text><text x="${W-R+8}" y="${Y(sP[yrs])+4}" style="fill:var(--soft)">本金</text>`;
+  s.innerHTML=g;
+}
+
+function update(){
+  const p=read();
+  $('amtO').textContent=Number(p.amt).toLocaleString('zh-TW')+' 元';
+  $('retO').textContent=(p.r*100).toFixed(1)+'%';
+  $('yldO').textContent=(p.y*100).toFixed(1)+'%';
+  const o=sim(p);last={...o,age:p.age};
+  $('vA').textContent=fmt(o.A);$('vB').textContent=fmt(o.B);
+  $('sA').textContent=`${o.yrs} 年本金 ${fmt(o.P)}，扣完稅費`;
+  $('sB').textContent=o.saving?`另累計節稅約 ${fmt(o.saving)}（未計入）`:`${o.yrs} 年本金 ${fmt(o.P)}，扣完費用`;
+  const d=o.B+o.saving-o.A;
+  const who=d>=0?'TISA':'直接買 0050';
+  const per=Math.abs(d)/o.yrs;
+  $('finding').textContent=`存 ${o.yrs} 年（${p.age}–${p.end} 歲），${who}${o.saving&&d>=0?'（含節稅）':''} 多約 ${fmt(Math.abs(d))}，平均一年差約 ${fmt(per)}。`;
+  const w=[];
+  if(o.yrs<2)w.push('TISA 每筆契約要連續扣款滿 24 個月，期間不到 2 年不適合用 TISA。');
+  if(p.amt<1000)w.push('TISA 每月最低 1,000 元。');
+  $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
+  const rows=[
+    ['買進手續費',o.fee,0],
+    ['基金內扣（經理費、保管費等）',o.cost1,o.cost2],
+    ['股利所得稅（負數為退稅）',o.tax,0],
+    ['二代健保補充保費',o.nhi,0],
+    ['期末賣出成本',o.sellCost,0],
+    ['TISA 新制節稅（負數）',0,-o.saving]
+  ];
+  const tot=rows.reduce((a,r)=>[a[0]+r[1],a[1]+r[2]],[0,0]);
+  $('bk').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${fmt(r[1])}</td><td class="num">${fmt(r[2])}</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td class="num">${fmt(tot[0])}</td><td class="num">${fmt(tot[1])}</td></tr>`;
+  draw();
+  try{const s={};ids.forEach(i=>{const e=$(i);s[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+ids.forEach(i=>$(i).addEventListener('input',update));
+$('reset').addEventListener('click',()=>{ids.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=defs[i];else e.value=defs[i]});update()});
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+update();
+}
+</script>
+
+<script>
+{
+const deck=document.getElementById('deck');
+const pgs=[...deck.querySelectorAll('.pg')];
+const links=[...document.querySelectorAll('.toc a')];
+const ids=pgs.map(p=>p.id||p.querySelector('section').id);
+let cur=0;
+function mark(i){
+  cur=i;
+  links.forEach((a,k)=>{if(k===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.getElementById('pno').textContent=(i+1)+' / '+pgs.length;
+  document.getElementById('prev').disabled=i===0;
+  const nx=document.getElementById('next');nx.disabled=i===pgs.length-1;nx.textContent=i===pgs.length-1?'完':'下一頁 →';
+  const a=links[i];if(a&&a.scrollIntoView&&window.innerWidth<=900)a.scrollIntoView({block:'nearest',inline:'center'});
+  try{history.replaceState(null,'','#'+ids[i])}catch(e){}
+}
+function go(i,smooth){
+  i=Math.max(0,Math.min(pgs.length-1,i));
+  deck.scrollTo({left:i*deck.clientWidth,behavior:smooth===false?'auto':'smooth'});
+  pgs[i].scrollTop=0;mark(i);
+}
+links.forEach((a,k)=>a.addEventListener('click',e=>{e.preventDefault();go(k)}));
+document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+document.getElementById('next').addEventListener('click',()=>go(cur+1));
+document.getElementById('go').addEventListener('click',()=>go(1));
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}
+});
+let tm;deck.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)mark(i)},80)});
+const ro2=new ResizeObserver(()=>{deck.scrollLeft=cur*deck.clientWidth});ro2.observe(deck);
+function fromHash(){const h=location.hash.slice(1);const i=ids.indexOf(h);return i<0?0:i}
+window.addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)go(i)});
+const start=fromHash();requestAnimationFrame(()=>go(start,false));
+}
+</script>
+</body>
+</html>
